@@ -19,6 +19,8 @@
 #     Santiago Dueñas <sduenas@bitergia.com>
 #
 
+from typing import Any
+
 import requests
 import urllib.parse
 
@@ -43,11 +45,11 @@ class SortingHatClientError(Exception):
     :param errors: list of GraphQL errors; `None` when the error is
         not related to GraphQL queries
     """
-    def __init__(self, msg, errors=None):
+    def __init__(self, msg: str, errors: list[dict[str, Any]] | None = None) -> None:
         self.msg = msg
         self.errors = errors
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.msg
 
 
@@ -70,9 +72,10 @@ class SortingHatClient:
 
     :raises ValueError: when any of the given parameters is invalid
     """
-    def __init__(self, host, port=9314, path=None, user=None, password=None, ssl=True, verify_ssl=True,
-                 tenant=None):
-        self.gqlc = None
+    def __init__(self, host: str, port: int | str | None = 9314, path: str | None = None,
+                 user: str | None = None, password: str | None = None, ssl: bool = True,
+                 verify_ssl: bool = True, tenant: str | None = None) -> None:
+        self.gqlc: RequestsEndpoint | None = None
         self.host = host
         self.port = port
         self.verify_ssl = verify_ssl
@@ -101,7 +104,7 @@ class SortingHatClient:
             msg = "Invalid URL parameters; cause: {}".format(exc)
             raise ValueError(msg)
 
-    def connect(self):
+    def connect(self) -> None:
         """Establish a connection to the server."""
 
         session = requests.Session()
@@ -130,12 +133,12 @@ class SortingHatClient:
             auth_token = result['data']['tokenAuth']['token']
             headers['Authorization'] = "JWT {}".format(auth_token)
 
-    def disconnect(self):
+    def disconnect(self) -> None:
         """Disconnect the client from the server."""
 
         self.gqlc = None
 
-    def execute(self, operation):
+    def execute(self, operation: Operation) -> dict[str, Any]:
         """Execute operations in the server.
 
         This method allows to run GraphQL operations: queries and mutations.

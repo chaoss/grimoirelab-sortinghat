@@ -21,6 +21,8 @@
 
 import contextlib
 import functools
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import os.path
 
@@ -32,13 +34,13 @@ from .client import (SortingHatClient,
                      SortingHatClientError)
 
 
-def _set_ssl_cb(ctx, param, value):
+def _set_ssl_cb(ctx: click.Context, param: click.Parameter, value: bool | None) -> None:
     ctx.params['ssl'] = None
     if value is not None:
         ctx.params['ssl'] = not value
 
 
-def _set_path_cb(ctx, param, value):
+def _set_path_cb(ctx: click.Context, param: click.Parameter, value: str | None) -> None:
     ctx.params['path'] = value
 
 
@@ -62,7 +64,7 @@ _conn_options = [
 ]
 
 
-def sh_client_cmd_options(func):
+def sh_client_cmd_options(func: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator to add options to a command to initialize a client."""
 
     for option in reversed(_conn_options):
@@ -70,13 +72,13 @@ def sh_client_cmd_options(func):
     return func
 
 
-def sh_client(func):
+def sh_client(func: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator to initialize a SortingHat client.
 
     This decorator initializes a client that will be
     available in the context object.
     """
-    def _choose_param(name, cfg, param):
+    def _choose_param(name: str, cfg: dict[str, Any] | None, param: Any) -> Any:
         """Choose between param or configuration value."""
 
         if param is not None:
@@ -91,7 +93,7 @@ def sh_client(func):
                 return cfg.get(name, None)
 
     @click.pass_context
-    def initialize_client(ctx, *args, **kwargs):
+    def initialize_client(ctx: click.Context, *args: Any, **kwargs: Any) -> Any:
         client_params = [
             'host', 'port', 'path', 'user', 'password', 'ssl'
         ]
@@ -110,7 +112,7 @@ def sh_client(func):
 
 
 @contextlib.contextmanager
-def connect(client):
+def connect(client: SortingHatClient) -> Iterator[SortingHatClient]:
     """Context for commands to handle connections.
 
     Creates a context that will initialize and dispose
@@ -126,7 +128,7 @@ def connect(client):
         if exc.errors:
             error = exc.errors[0]
             new_exc = click.ClickException(error['message'])
-            new_exc.exit_code = error['extensions']['code']
+            new_exc.exit_code = error['extensions']['code']  # type: ignore[misc]
         else:
             new_exc = click.ClickException(exc.msg)
         raise new_exc
@@ -134,7 +136,7 @@ def connect(client):
         client.disconnect()
 
 
-def display(template, nl=True, **kwargs):
+def display(template: str, nl: bool = True, **kwargs: Any) -> None:
     """Render and display a template.
 
     Giving the name of a template with the parameter `template`,
