@@ -21,6 +21,9 @@
 #     Miguel Ángel Fernández <mafesan@bitergia.com>
 #
 
+from typing import Any
+
+
 CODE_BASE_ERROR = 1
 CODE_ALREADY_EXISTS_ERROR = 2
 CODE_INVALID_FORMAT_ERROR = 6
@@ -46,17 +49,18 @@ class BaseError(Exception):
     Derived classes can overwrite error message declaring
     'message' property.
     """
-    code = CODE_BASE_ERROR
-    message = "SortingHat unknown error"
+    code: int = CODE_BASE_ERROR
+    message: str = "SortingHat unknown error"
+    _msg: str
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__()
         self.message = self._msg % kwargs
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.message
 
-    def __int__(self):
+    def __int__(self) -> int:
         return self.code
 
 
@@ -66,10 +70,10 @@ class AlreadyExistsError(BaseError):
     _msg = "%(entity)s '%(eid)s' already exists in the registry"
     code = CODE_ALREADY_EXISTS_ERROR
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.entity = kwargs['entity']
-        self.eid = kwargs['eid']
+        self.entity: str = kwargs['entity']
+        self.eid: str = kwargs['eid']
 
 
 class InvalidFormatError(BaseError):

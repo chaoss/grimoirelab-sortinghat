@@ -20,7 +20,7 @@ import hashlib
 import unicodedata
 
 
-def unaccent_string(unistr):
+def unaccent_string(unistr: str) -> str:
     """Convert a Unicode string to its canonical form without accents.
 
     This allows to convert Unicode strings which include accent
@@ -43,7 +43,8 @@ def unaccent_string(unistr):
     return string
 
 
-def generate_uuid(source, email=None, name=None, username=None):
+def generate_uuid(source: str, email: str | None = None,
+                  name: str | None = None, username: str | None = None) -> str:
     """Generate a UUID related to identity data.
 
     Based on the input data, the function will return the UUID
@@ -74,7 +75,7 @@ def generate_uuid(source, email=None, name=None, username=None):
     :raises ValueError: when source is `None` or empty; each one
         of the parameters is `None`; or the parameters are empty.
     """
-    def to_str(value, unaccent=False):
+    def to_str(value: object, unaccent: bool = False) -> str:
         s = str(value)
         if unaccent:
             return unaccent_string(s)
@@ -92,9 +93,9 @@ def generate_uuid(source, email=None, name=None, username=None):
                   to_str(email),
                   to_str(name, unaccent=True),
                   to_str(username))).lower()
-    s = s.encode('UTF-8', errors="surrogateescape")
+    data = s.encode('UTF-8', errors="surrogateescape")
 
-    sha1 = hashlib.sha1(s)
+    sha1 = hashlib.sha1(data)
     uuid = sha1.hexdigest()
 
     return uuid
