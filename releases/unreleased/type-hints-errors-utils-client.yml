@@ -1,0 +1,12 @@
+---
+title: Type hints for errors, utils and client modules
+category: other
+author: Swastik Dutt <swastikdutt@gmail.com>
+issue: null
+notes: >
+  Added type annotations to the modules that don't
+  depend on the database: core errors and aux helpers,
+  the UUID utilities, the CLI helpers and the GraphQL
+  client. This is the first step towards typing
+  SortingHat (chaoss/grimoirelab#894). The behaviour
+  of the code doesn't change.

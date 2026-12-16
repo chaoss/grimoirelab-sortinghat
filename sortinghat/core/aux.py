@@ -19,14 +19,19 @@
 #     Santiago Dueñas <sduenas@bitergia.com>
 #
 
+import datetime
 import re
+from collections.abc import Iterable, Iterator
 
 from urllib.parse import urlparse
 
 from .models import MIN_PERIOD_DATE, MAX_PERIOD_DATE
 
 
-def merge_datetime_ranges(dates, exclude_limits=False):
+def merge_datetime_ranges(
+    dates: Iterable[tuple[datetime.datetime, datetime.datetime]],
+    exclude_limits: bool = False
+) -> Iterator[tuple[datetime.datetime, ...]]:
     """Merge datetime ranges.
 
     Generator that merges overlapped datetime ranges. For example,
@@ -100,7 +105,7 @@ def merge_datetime_ranges(dates, exclude_limits=False):
     yield tuple(date_range)
 
 
-def validate_field(name, value, allow_none=False):
+def validate_field(name: str, value: object, allow_none: bool = False) -> None:
     """Validate a given string field following a set of rules.
 
     The conditions to validate `value` consists on checking if its value is `None`
