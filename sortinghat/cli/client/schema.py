@@ -82,7 +82,7 @@ class GroupFilterType(sgqlc.types.Input):
 
 class IdentityFilterType(sgqlc.types.Input):
     __schema__ = sh_schema
-    __field_names__ = ('uuid', 'term', 'is_locked', 'is_bot', 'gender', 'country', 'source', 'username', 'email', 'name', 'enrollment', 'enrollment_parent_org', 'enrollment_date', 'is_enrolled', 'last_updated', 'last_reviewed', 'is_reviewed')
+    __field_names__ = ('uuid', 'term', 'is_locked', 'is_bot', 'gender', 'country', 'source', 'username', 'email', 'name', 'empty_name', 'empty_email', 'empty_username', 'enrollment', 'enrollment_parent_org', 'enrollment_date', 'is_enrolled', 'last_updated', 'last_reviewed', 'is_reviewed')
     uuid = sgqlc.types.Field(String, graphql_name='uuid')
     term = sgqlc.types.Field(String, graphql_name='term')
     is_locked = sgqlc.types.Field(Boolean, graphql_name='isLocked')
@@ -93,6 +93,9 @@ class IdentityFilterType(sgqlc.types.Input):
     username = sgqlc.types.Field(String, graphql_name='username')
     email = sgqlc.types.Field(String, graphql_name='email')
     name = sgqlc.types.Field(String, graphql_name='name')
+    empty_name = sgqlc.types.Field(Boolean, graphql_name='emptyName')
+    empty_email = sgqlc.types.Field(Boolean, graphql_name='emptyEmail')
+    empty_username = sgqlc.types.Field(Boolean, graphql_name='emptyUsername')
     enrollment = sgqlc.types.Field(String, graphql_name='enrollment')
     enrollment_parent_org = sgqlc.types.Field(String, graphql_name='enrollmentParentOrg')
     enrollment_date = sgqlc.types.Field(String, graphql_name='enrollmentDate')

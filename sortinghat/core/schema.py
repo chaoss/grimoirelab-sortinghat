@@ -499,6 +499,21 @@ class IdentityFilterType(graphene.InputObjectType):
         required=False,
         description='Filters individuals by the exact name of their identities.'
     )
+    empty_name = graphene.Boolean(
+        required=False,
+        description='Filters individuals by whether any of their identities has no name. '
+                    'Combined with `source`, only the identities from that source are checked.'
+    )
+    empty_email = graphene.Boolean(
+        required=False,
+        description='Filters individuals by whether any of their identities has no email. '
+                    'Combined with `source`, only the identities from that source are checked.'
+    )
+    empty_username = graphene.Boolean(
+        required=False,
+        description='Filters individuals by whether any of their identities has no username. '
+                    'Combined with `source`, only the identities from that source are checked.'
+    )
     enrollment = graphene.String(
         required=False,
         description='Filters individuals affiliated to an organization.'
@@ -1898,6 +1913,19 @@ class SortingHatQuery:
             query = query.filter(mk__in=Subquery(Identity.objects
                                                  .filter(**identity_filters)
                                                  .values_list('individual__mk')))
+        for field in ('name', 'email', 'username'):
+            filter_name = 'empty_' + field
+            if not filters or filter_name not in filters:
+                continue
+            # Identities store missing values as NULL or as empty strings
+            identities = Identity.objects.filter(Q(**{field + '__isnull': True}) | Q(**{field: ''}))
+            if 'source' in filters:
+                identities = identities.filter(source=filters['source'])
+            empty_mks = Subquery(identities.values_list('individual__mk'))
+            if filters[filter_name]:
+                query = query.filter(mk__in=empty_mks)
+            else:
+                query = query.exclude(mk__in=empty_mks)
         if filters and 'enrollment' in filters:
             query = query.filter(mk__in=Subquery(Enrollment.objects
                                                  .filter(group__name=filters['enrollment'])
