@@ -157,6 +157,18 @@ export default {
           type: "string",
         },
         {
+          filter: "emptyUsername",
+          type: "boolean",
+        },
+        {
+          filter: "emptyEmail",
+          type: "boolean",
+        },
+        {
+          filter: "emptyName",
+          type: "boolean",
+        },
+        {
           filter: "enrollment",
           type: "string",
         },
