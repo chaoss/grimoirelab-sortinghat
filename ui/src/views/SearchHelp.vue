@@ -136,6 +136,17 @@
           combined with a search term.
         </p>
 
+        <p class="text-subtitle-2">Filter by missing username, email or name</p>
+        <p class="text-body-2">
+          You can search for individuals that have an identity without a
+          username, email address or name, using the
+          <code>emptyUsername:true</code>, <code>emptyEmail:true</code> and
+          <code>emptyName:true</code> filters. Set them to <code>false</code> to
+          leave those individuals out. When combined with the
+          <code>source</code> filter, only the identities from that data source
+          are checked, for example <code>source:github emptyEmail:true</code>.
+        </p>
+
         <p class="text-subtitle-2">Filter by enrollment</p>
         <p class="text-body-2">
           You can search for individuals based on the organizations they are

@@ -710,6 +710,20 @@ SH_INDIVIDUALS_NAME_FILTER = """{
       }
     }
 }"""
+SH_INDIVIDUALS_EMPTY_FIELD_FILTER = """{
+    individuals(filters: {%s: %s}) {
+      entities {
+        mk
+      }
+    }
+}"""
+SH_INDIVIDUALS_EMPTY_FIELD_SOURCE_FILTER = """{
+    individuals(filters: {%s: %s, source: "%s"}) {
+      entities {
+        mk
+      }
+    }
+}"""
 SH_INDIVIDUALS_ENROLLMENT_FILTER = """{
     individuals(filters: {enrollment: "%s"}) {
       entities {
@@ -3726,6 +3740,97 @@ class TestQueryIndividuals(django.test.TestCase):
 
         individuals = executed['data']['individuals']['entities']
         self.assertEqual(len(individuals), 0)
+
+    def test_filter_empty_fields(self):
+        """Check whether it returns the individuals with or without empty identity fields"""
+
+        indv1 = Individual.objects.create(mk='a9b403e150dd4af8953a52a4bb841051e4b705d9')
+        Identity.objects.create(uuid='A001',
+                                name='John Smith',
+                                email=None,
+                                username='jsmith',
+                                source='git',
+                                individual=indv1)
+        Identity.objects.create(uuid='A002',
+                                name='John Smith',
+                                email='jsmith@example.com',
+                                username='jsmith',
+                                source='github',
+                                individual=indv1)
+        indv2 = Individual.objects.create(mk='c6d2504fde0e34b78a185c4b709e5442d045451c')
+        Identity.objects.create(uuid='B001',
+                                name='',
+                                email='jdoe@example.com',
+                                username=None,
+                                source='github',
+                                individual=indv2)
+        indv3 = Individual.objects.create(mk='17ab00ed3825ec2f50483e33c88df223264182ba')
+        Identity.objects.create(uuid='C001',
+                                name='Jane Roe',
+                                email='jroe@example.com',
+                                username='jroe',
+                                source='git',
+                                individual=indv3)
+
+        expected = {
+            'emptyName': ([indv2.mk], [indv3.mk, indv1.mk]),
+            'emptyEmail': ([indv1.mk], [indv3.mk, indv2.mk]),
+            'emptyUsername': ([indv2.mk], [indv3.mk, indv1.mk]),
+        }
+
+        client = graphene.test.Client(schema)
+
+        for filter_name, (with_empty, without_empty) in expected.items():
+            executed = client.execute(SH_INDIVIDUALS_EMPTY_FIELD_FILTER % (filter_name, 'true'),
+                                      context_value=self.context_value)
+            individuals = executed['data']['individuals']['entities']
+            self.assertListEqual([indv['mk'] for indv in individuals], with_empty, filter_name)
+
+            executed = client.execute(SH_INDIVIDUALS_EMPTY_FIELD_FILTER % (filter_name, 'false'),
+                                      context_value=self.context_value)
+            individuals = executed['data']['individuals']['entities']
+            self.assertListEqual([indv['mk'] for indv in individuals], without_empty, filter_name)
+
+    def test_filter_empty_field_and_source(self):
+        """Check it only checks the identities from the source when both filters are set"""
+
+        indv1 = Individual.objects.create(mk='a9b403e150dd4af8953a52a4bb841051e4b705d9')
+        Identity.objects.create(uuid='A001',
+                                name='John Smith',
+                                email=None,
+                                source='git',
+                                individual=indv1)
+        Identity.objects.create(uuid='A002',
+                                name='John Smith',
+                                email='jsmith@example.com',
+                                source='github',
+                                individual=indv1)
+        indv2 = Individual.objects.create(mk='c6d2504fde0e34b78a185c4b709e5442d045451c')
+        Identity.objects.create(uuid='B001',
+                                name='John Doe',
+                                email='',
+                                source='github',
+                                individual=indv2)
+        indv3 = Individual.objects.create(mk='17ab00ed3825ec2f50483e33c88df223264182ba')
+        Identity.objects.create(uuid='C001',
+                                name='Jane Roe',
+                                email=None,
+                                source='git',
+                                individual=indv3)
+
+        client = graphene.test.Client(schema)
+
+        # Only John Doe has a GitHub identity without an email
+        executed = client.execute(SH_INDIVIDUALS_EMPTY_FIELD_SOURCE_FILTER % ('emptyEmail', 'true', 'github'),
+                                  context_value=self.context_value)
+        individuals = executed['data']['individuals']['entities']
+        self.assertListEqual([indv['mk'] for indv in individuals], [indv2.mk])
+
+        # John Smith's identity without an email isn't from GitHub
+        executed = client.execute(SH_INDIVIDUALS_EMPTY_FIELD_SOURCE_FILTER % ('emptyEmail', 'false', 'github'),
+                                  context_value=self.context_value)
+        individuals = executed['data']['individuals']['entities']
+        self.assertListEqual([indv['mk'] for indv in individuals], [indv1.mk])
 
     def test_filter_enrollment_date(self):
         """Check whether it returns the individual searched when using an enrollment date filter"""

@@ -1,0 +1,12 @@
+---
+title: Filters for identities with empty fields
+category: added
+author: Tanmay Baranwal <baranwaltanmay16@gmail.com>
+issue: 933
+notes: >
+  The `individuals` query accepts the `emptyName`, `emptyEmail`
+  and `emptyUsername` filters to find the individuals that have
+  an identity without a name, email or username (`true`), or
+  to leave them out (`false`). Combined with `source`, only the
+  identities from that data source are checked. They are also
+  available in the search box of the UI.
